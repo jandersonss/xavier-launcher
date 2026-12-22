@@ -1,0 +1,27 @@
+{
+  "id": "com.usexavier.launcher",
+  "version": "1.0.0",
+  "vendor": "UseXavier",
+  "type": "web",
+  "main": "index.html",
+  "title": "Xavier Launcher",
+  "icon": "assets/icon.png",
+  "largeIcon": "assets/largeIcon.png",
+  "bgColor": "#080a10",
+  "splashBackground": "assets/splash.png",
+  "disableBackHistoryAPI": true,
+  "handlesRelaunch": true,
+  "transparent": false,
+  "resolution": "1920x1080",
+  "requiredPermissions": [
+    "time.query",
+    "application.launcher",
+    "application.operation",
+    "audio.operation",
+    "settings.read",
+    "settings.write",
+    "system.operation",
+    "network.operation",
+    "power.operation"
+  ]
+}

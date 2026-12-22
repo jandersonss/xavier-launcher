@@ -1,0 +1,15 @@
+{
+  "name": "xavier-launcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Launcher leve para TVs LG webOS (tv-sala e tv-2)",
+  "scripts": {
+    "build": "ares-package . -o ./dist --no-minify",
+    "build:min": "ares-package . -o ./dist",
+    "install:tv-sala": "ares-install -d tv-sala ./dist/com.usexavier.launcher_1.0.0_all.ipk",
+    "install:tv-2": "ares-install -d tv-2 ./dist/com.usexavier.launcher_1.0.0_all.ipk",
+    "install:all": "npm run build && npm run install:tv-sala && npm run install:tv-2",
+    "launch:tv-sala": "ares-launch -d tv-sala com.usexavier.launcher",
+    "launch:tv-2": "ares-launch -d tv-2 com.usexavier.launcher"
+  }
+}

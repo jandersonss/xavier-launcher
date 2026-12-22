@@ -1,0 +1,29 @@
+[package]
+name = "xavier-launcher"
+version = "2.0.0"
+edition = "2024"
+publish = false
+description = "Launcher nativo (Rust + OpenGL ES 2) para TVs LG webOS"
+
+[dependencies]
+ab_glyph = "0.2"
+base64 = "0.22"
+glow = "0.16"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+libc = "0.2"
+resvg = { version = "0.45", default-features = false }
+sdl2-sys = "0.37"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# TLS com ring: o padrão (aws-lc) traria um cross-build C bem mais pesado para o ARM da TV.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# Decodificar imagem e rasterizar SVG sem otimização é inviável até no desktop.
+[profile.dev.package."*"]
+opt-level = 3

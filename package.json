@@ -1,14 +1,14 @@
 {
   "name": "xavier-launcher",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Launcher nativo (Rust + OpenGL ES) para TVs LG webOS (tv-sala e tv-2)",
   "scripts": {
     "dev": "XAVIER_DEMO=${XAVIER_DEMO:-1} XAVIER_DATA_DIR=.build/dev-data cargo run --release",
     "test": "cargo test",
     "build": "scripts/build.sh",
-    "install:tv-sala": "ares-install -d tv-sala ./dist/com.usexavier.launcher_2.0.0_arm.ipk",
-    "install:tv-2": "ares-install -d tv-2 ./dist/com.usexavier.launcher_2.0.0_arm.ipk",
+    "install:tv-sala": "ares-install -d tv-sala ./dist/com.usexavier.launcher_2.0.1_arm.ipk",
+    "install:tv-2": "ares-install -d tv-2 ./dist/com.usexavier.launcher_2.0.1_arm.ipk",
     "install:all": "npm run build && npm run install:tv-sala && npm run install:tv-2",
     "launch:tv-sala": "ares-launch -d tv-sala com.usexavier.launcher",
     "launch:tv-2": "ares-launch -d tv-2 com.usexavier.launcher"

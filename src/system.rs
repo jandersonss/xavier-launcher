@@ -254,10 +254,19 @@ fn audio_command(luna: &mut Luna, events: &Notifier, method: &str, params: Value
 }
 
 fn send_audio(luna: &mut Luna, events: &Notifier, changed: bool) {
-    if let Ok(r) = luna.call("luna://com.webos.audio/getStatus", json!({})) {
-        let muted = r["mute"].as_bool().or(r["muted"].as_bool()).unwrap_or(false);
-        events.send(Event::Audio { volume: r["volume"].as_i64().unwrap_or(0), muted, changed });
+    // O método e o formato da resposta mudam conforme a versão do webOS.
+    let status = ["luna://com.webos.audio/getVolume", "luna://com.webos.service.apiadapter/audio/getStatus"]
+        .iter()
+        .find_map(|uri| parse_audio(&luna.call(uri, json!({})).ok()?));
+    if let Some((volume, muted)) = status {
+        events.send(Event::Audio { volume, muted, changed });
     }
+}
+
+fn parse_audio(r: &Value) -> Option<(i64, bool)> {
+    let status = if r["volumeStatus"].is_object() { &r["volumeStatus"] } else { r };
+    let muted = ["muted", "mute", "muteStatus"].iter().find_map(|k| status[*k].as_bool()).unwrap_or(false);
+    Some((status["volume"].as_i64()?, muted))
 }
 
 fn list_running(luna: &mut Luna) -> Vec<RunningApp> {
@@ -489,6 +498,15 @@ mod tests {
             {"id": APP_ID}, {"id": "com.webos.app.home"}, {"id": "x", "defaultWindowType": "overlay"}, {"id": "netflix"}
         ]}));
         assert_eq!(r, [RunningApp { id: "netflix".into(), title: "netflix".into() }]);
+    }
+
+    #[test]
+    fn audio_reply_formats() {
+        // Respostas do webOS 4 (com.webos.audio e apiadapter) e do formato aninhado mais novo.
+        assert_eq!(parse_audio(&json!({"volume": 10, "muted": true})), Some((10, true)));
+        assert_eq!(parse_audio(&json!({"volume": 10, "mute": false})), Some((10, false)));
+        assert_eq!(parse_audio(&json!({"volumeStatus": {"volume": 7, "muteStatus": true}})), Some((7, true)));
+        assert_eq!(parse_audio(&json!({"returnValue": true})), None);
     }
 
     #[test]

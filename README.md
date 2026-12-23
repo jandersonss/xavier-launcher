@@ -28,7 +28,7 @@ Não usa navegador: a interface inteira é desenhada na GPU, e só quando algo m
 Requisitos: Linux x86_64, [rustup](https://rustup.rs) e o CLI do webOS (`ares-*`).
 
 ```bash
-npm run build        # gera dist/com.usexavier.launcher_2.0.0_arm.ipk
+npm run build        # gera dist/com.usexavier.launcher_2.0.1_arm.ipk
 ```
 
 Na primeira vez, `scripts/toolchain.sh` baixa para `.build/`, com SHA-256 fixado: Zig (linker/cross C),

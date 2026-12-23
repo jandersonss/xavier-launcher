@@ -36,17 +36,22 @@ Na primeira vez, `scripts/toolchain.sh` baixa para `.build/`, com SHA-256 fixado
 cargo-zigbuild e o [SDL2 para webOS](https://github.com/webosbrew/SDL-webOS), que vai dentro do pacote.
 A versão do Rust é fixada em `rust-toolchain.toml` porque as flags de FPU do alvo ARM ainda são instáveis no compilador.
 
-Para lançar uma versão, troque o número em `appinfo.json`, `package.json` (também no nome do `.ipk` dos
-scripts `install:*`), `Cargo.toml` e neste README.
+Para lançar uma versão, troque o número em `appinfo.json`, `package.json`, `Cargo.toml` e neste
+README.
 
 ## Instalar e abrir nas TVs
 
+Os nomes das TVs são os cadastrados no CLI do webOS (`ares-setup-device --list` mostra quais são). Passe um ou
+mais depois de `--`:
+
 ```bash
-npm run install:tv-sala      # ou install:tv-2, ou install:all (compila e instala nas duas)
-npm run launch:tv-sala       # ou launch:tv-2
+npm run tv:install -- <tv> [<tv>...]
+npm run tv:launch -- <tv> [<tv>...]
 ```
 
-`install:tv-sala` e `install:tv-2` instalam o `.ipk` que já está em `dist/`; rode `npm run build` antes se
+Se uma TV falhar, as outras seguem e o comando termina listando as que falharam.
+
+`tv:install` instala o `.ipk` da versão atual que já está em `dist/`; rode `npm run build` antes se
 mudou o código. Se o `ares-install` falhar com `Unable to exec`, tente de novo: a falha costuma ser passageira.
 
 O id do app é o mesmo da versão web, então a instalação a substitui. As preferências antigas ficavam no
@@ -111,6 +116,6 @@ grep -o '/[^ ]*libSDL2[^ ]*' /proc/$P/maps | sort -u      # deve ser o de com.us
 grep com.usexavier.launcher /var/log/messages | tail      # aberturas e trocas de tela
 ```
 
-Testado em webOS 4.10 (`tv-2`). O simulador do webOS só abre apps web e não serve para esta versão.
+Testado em webOS 4.10. O simulador do webOS só abre apps web e não serve para esta versão.
 
 A fonte Inter é distribuída sob a SIL OFL (`assets/fonts/LICENSE-Inter.txt`).

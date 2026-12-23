@@ -5,6 +5,14 @@ Não usa navegador: a interface inteira é desenhada na GPU, e só quando algo m
 
 > A versão anterior, em HTML/CSS/JS, está preservada na tag `web-v1`.
 
+![Tela inicial com acesso rápido e apps instalados](docs/screenshots/inicio.jpg)
+
+| Personalização | Apps abertos |
+| --- | --- |
+| ![Janela de personalização](docs/screenshots/personalizacao.jpg) | ![Janela de apps abertos](docs/screenshots/apps-abertos.jpg) |
+
+Imagens da TV simulada (`npm run dev`); na TV, os apps aparecem com os ícones originais.
+
 ## Recursos
 
 - **Acesso Rápido**: até 6 atalhos, sugeridos automaticamente ou escolhidos na tela.

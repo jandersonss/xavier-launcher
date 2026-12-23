@@ -1,7 +1,7 @@
 # Xavier Launcher (webOS)
 
 Launcher nativo para TVs LG webOS com root/Homebrew Channel, escrito em **Rust** com **OpenGL ES 2.0**.
-Não usa navegador: a interface inteira é desenhada na GPU, e só quando algo muda (parado, não consome CPU).
+Não usa navegador: a interface inteira é desenhada na GPU, e só quando algo muda (parado, praticamente não consome CPU).
 
 > A versão anterior, em HTML/CSS/JS, está preservada na tag `web-v1`.
 
@@ -18,6 +18,7 @@ Não usa navegador: a interface inteira é desenhada na GPU, e só quando algo m
 | --- | --- | --- |
 | Setas / OK / ponteiro | Setas / Enter / mouse | Navegar e ativar |
 | Voltar | Esc | Fecha a janela ou mostra os apps abertos |
+| Home | — | Volta ao launcher (veja [Botão Home](#botão-home)) |
 | Vermelha | F1 | Mudo |
 | Verde | F2 | Trocar fundo |
 | Amarela | F3 | Recarregar apps e ícones |
@@ -25,7 +26,7 @@ Não usa navegador: a interface inteira é desenhada na GPU, e só quando algo m
 
 ## Build do `.ipk`
 
-Requisitos: Linux x86_64, [rustup](https://rustup.rs) e o CLI do webOS (`ares-*`).
+Requisitos: Linux x86_64, [rustup](https://rustup.rs), Node.js e o CLI do webOS (`ares-*`).
 
 ```bash
 npm run build        # gera dist/com.usexavier.launcher_2.0.2_arm.ipk
@@ -35,12 +36,18 @@ Na primeira vez, `scripts/toolchain.sh` baixa para `.build/`, com SHA-256 fixado
 cargo-zigbuild e o [SDL2 para webOS](https://github.com/webosbrew/SDL-webOS), que vai dentro do pacote.
 A versão do Rust é fixada em `rust-toolchain.toml` porque as flags de FPU do alvo ARM ainda são instáveis no compilador.
 
+Para lançar uma versão, troque o número em `appinfo.json`, `package.json` (também no nome do `.ipk` dos
+scripts `install:*`), `Cargo.toml` e neste README.
+
 ## Instalar e abrir nas TVs
 
 ```bash
 npm run install:tv-sala      # ou install:tv-2, ou install:all (compila e instala nas duas)
 npm run launch:tv-sala       # ou launch:tv-2
 ```
+
+`install:tv-sala` e `install:tv-2` instalam o `.ipk` que já está em `dist/`; rode `npm run build` antes se
+mudou o código. Se o `ares-install` falhar com `Unable to exec`, tente de novo: a falha costuma ser passageira.
 
 O id do app é o mesmo da versão web, então a instalação a substitui. As preferências antigas ficavam no
 `localStorage` do navegador e não são migradas: é preciso refazer nome, cor e atalhos uma vez.
@@ -75,9 +82,35 @@ npm test
 | `wallpaper.rs` | Catálogo, download, cache e decodificação dos fundos |
 | `config.rs` | Preferências e diretório de dados |
 
-## Definir como launcher padrão (opcional)
+## Botão Home
 
-No Homebrew Channel ou via SSH, use um script de boot do webosbrew para abrir `com.usexavier.launcher`,
-ou remapeie o botão Home para ele.
+Quem decide o que o botão Home abre é a TV, não o launcher. Com o app **Home Chooser**
+(`org.webosbrew.homechooser`) instalado, abra-o e escolha o Xavier Launcher. Ele guarda a escolha em
+`/var/lib/webosbrew/homechooser/home`, que deve conter `com.usexavier.launcher`.
+
+## Particularidades do webOS
+
+Dois ajustes parecem dispensáveis no código, mas sem eles o launcher falha na TV (e só nela):
+
+- **RPATH em vez de RUNPATH** (`scripts/rpath.mjs`): o webOS põe `/usr/lib` no `LD_LIBRARY_PATH`, que vence o
+  RUNPATH. A TV carregaria o SDL2 da LG, cujos eventos de tecla têm outro formato, e o controle não funcionaria.
+- **Espera de 100 ms em segundo plano** (`main.rs`): o SDL-webOS 2.30.12-webos.8 pede a janela de volta quando o
+  Home é apertado, mas não envia o pedido enquanto o app dorme. Pode sair quando o pacote usar uma versão com a
+  correção "wayland: flush webOS activation requests".
+
+O volume é lido por `com.webos.audio/getVolume`, com `com.webos.service.apiadapter/audio/getStatus` como
+alternativa, porque os métodos mudam entre versões do webOS.
+
+### Diagnóstico
+
+Pelo SSH da TV, como root:
+
+```bash
+P=$(pidof xavier-launcher)
+grep -o '/[^ ]*libSDL2[^ ]*' /proc/$P/maps | sort -u      # deve ser o de com.usexavier.launcher/lib
+grep com.usexavier.launcher /var/log/messages | tail      # aberturas e trocas de tela
+```
+
+Testado em webOS 4.10 (`tv-2`). O simulador do webOS só abre apps web e não serve para esta versão.
 
 A fonte Inter é distribuída sob a SIL OFL (`assets/fonts/LICENSE-Inter.txt`).

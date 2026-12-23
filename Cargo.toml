@@ -1,6 +1,6 @@
 [package]
 name = "xavier-launcher"
-version = "2.0.1"
+version = "2.0.2"
 edition = "2024"
 publish = false
 description = "Launcher nativo (Rust + OpenGL ES 2) para TVs LG webOS"

@@ -194,7 +194,10 @@ fn run() -> Result<(), String> {
             let deadline = app.next_deadline().map(|at| at.saturating_duration_since(Instant::now()));
             until_next_minute().min(deadline.unwrap_or(Duration::MAX))
         } else {
-            Duration::from_secs(3600)
+            // O botão Home chega como "relaunch" numa thread do SDL, que pede a janela de volta mas não
+            // envia o pedido ao compositor (corrigido no SDL-webOS depois da 2.30.12-webos.8). Quem envia
+            // é a próxima espera; por isso ela é curta.
+            Duration::from_millis(100)
         };
         let mut event: sdl::SDL_Event = unsafe { std::mem::zeroed() };
         let mut pending = unsafe { sdl::SDL_WaitEventTimeout(&mut event, wait.as_millis() as i32) } != 0;

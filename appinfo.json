@@ -1,6 +1,6 @@
 {
   "id": "com.usexavier.launcher",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "vendor": "UseXavier",
   "type": "native",
   "main": "xavier-launcher",
